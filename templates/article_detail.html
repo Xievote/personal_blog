@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+
+{% block content %}
+<article class="article-detail">
+    <!-- 文章头部 -->
+    <header class="article-header">
+        <div class="article-meta detail-meta">
+            <time>{{ article.created_at.strftime('%Y-%m-%d') }}</time>
+            <span class="dot">&middot;</span>
+            <span>{{ article.views }} 阅读</span>
+        </div>
+        <h1 class="article-detail-title">{{ article.title }}</h1>
+        <p class="article-detail-summary">{{ article.summary }}</p>
+        <div class="article-tags">
+            {% for tag in article.tags %}
+            <a href="/tag/{{ tag.name }}" class="article-tag">{{ tag.name }}</a>
+            {% endfor %}
+        </div>
+    </header>
+
+    <!-- 分割线 -->
+    <hr class="divider">
+
+    <!-- 文章正文（Markdown 渲染后的 HTML） -->
+    <div class="markdown-body">
+        {{ content_html | safe }}
+    </div>
+
+    <!-- 文章底部 -->
+    <footer class="article-footer">
+        <div class="article-footer-inner">
+            <p>作者: {{ author }}</p>
+            <p>更新于: {{ article.updated_at.strftime('%Y-%m-%d') }}</p>
+        </div>
+        <a href="/" class="back-link">&larr; 返回首页</a>
+    </footer>
+</article>
+{% endblock %}

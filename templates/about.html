@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="about-page">
+    <!-- 头部 -->
+    <div class="about-header">
+        <div class="about-avatar">谢</div>
+        <h1 class="about-name">{{ author }}</h1>
+        <p class="about-tagline">{{ subtitle }}</p>
+    </div>
+
+    <!-- 个人介绍 -->
+    <div class="about-section">
+        <h2 class="about-section-title">关于我</h2>
+        <div class="markdown-body">
+            <p>你好，我是 <strong>谢伏特</strong>，一个热爱技术与写作的开发者。</p>
+            <p>这个博客是我用来记录学习过程、分享技术心得的地方。我相信「教是最好的学」——通过把学过的知识整理成文章，能加深理解，也能帮助到同样在学习的人。</p>
+            <h3>技术栈</h3>
+            <ul>
+                <li><strong>后端</strong>：Python / FastAPI / SQLAlchemy / SQLite</li>
+                <li><strong>前端</strong>：HTML / CSS / JavaScript / Jinja2</li>
+                <li><strong>工具</strong>：Git / VS Code / Docker</li>
+            </ul>
+            <h3>兴趣方向</h3>
+            <ul>
+                <li>Web 全栈开发</li>
+                <li>数据库设计与优化</li>
+                <li>开源项目贡献</li>
+                <li>技术写作与分享</li>
+            </ul>
+            <blockquote>
+                <p>「最好的学习方式就是动手做。」</p>
+            </blockquote>
+        </div>
+    </div>
+
+    <!-- 博客统计 -->
+    <div class="about-stats">
+        <div class="stat-card">
+            <span class="stat-number">{{ article_count }}</span>
+            <span class="stat-label">篇文章</span>
+        </div>
+        <div class="stat-card">
+            <span class="stat-number">{{ tags | length }}</span>
+            <span class="stat-label">个标签</span>
+        </div>
+    </div>
+
+    <!-- 技术标签 -->
+    <div class="about-section">
+        <h2 class="about-section-title">技术标签</h2>
+        <div class="tag-cloud">
+            {% for tag in tags %}
+            <a href="/tag/{{ tag.name }}" class="tag-item tag-large">{{ tag.name }}</a>
+            {% endfor %}
+        </div>
+    </div>
+
+    <!-- 联系方式 -->
+    <div class="about-section">
+        <h2 class="about-section-title">联系方式</h2>
+        <div class="contact-list">
+            <a href="/" class="contact-item">
+                <span class="contact-icon">W</span>
+                <span>个人博客</span>
+            </a>
+            <a href="https://github.com" target="_blank" class="contact-item">
+                <span class="contact-icon">G</span>
+                <span>GitHub</span>
+            </a>
+            <a href="mailto:hello@example.com" class="contact-item">
+                <span class="contact-icon">E</span>
+                <span>Email</span>
+            </a>
+        </div>
+    </div>
+</section>
+{% endblock %}
