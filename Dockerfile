@@ -22,7 +22,7 @@ COPY . .
 
 # ===== 创建非 root 用户（安全加固）=====
 RUN groupadd -r appuser && useradd -r -g appuser appuser \
-    && chown -R appuser:appuser /app
+    && chown -R appuser:appuser /personal_blog
 USER appuser
 
 # ===== 声明端口（文档性质）=====

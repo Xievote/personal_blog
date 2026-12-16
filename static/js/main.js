@@ -2,6 +2,31 @@
  * 谢伏特的个人网站 - 前端交互脚本
  */
 
+// 生成首页像素星空
+function initStarfield() {
+    var field = document.getElementById('starfield');
+    if (!field) return;
+
+    var colors = ['#e8ecff', '#a5b4fc', '#38bdf8', '#c084fc', '#ffffff'];
+    var count = window.innerWidth < 768 ? 60 : 130;
+    var frag = document.createDocumentFragment();
+
+    for (var i = 0; i < count; i++) {
+        var star = document.createElement('span');
+        star.className = 'star';
+        var size = Math.random() < 0.14 ? 4 : (Math.random() < 0.5 ? 3 : 2);
+        star.style.width = size + 'px';
+        star.style.height = size + 'px';
+        star.style.left = (Math.random() * 100).toFixed(2) + '%';
+        star.style.top = (Math.random() * 100).toFixed(2) + '%';
+        star.style.background = colors[Math.floor(Math.random() * colors.length)];
+        star.style.animationDelay = (Math.random() * 4).toFixed(2) + 's';
+        star.style.animationDuration = (3 + Math.random() * 4).toFixed(2) + 's';
+        frag.appendChild(star);
+    }
+    field.appendChild(frag);
+}
+
 // 切换移动端导航
 function toggleMobileNav() {
     var nav = document.getElementById('mobileNav');
@@ -24,6 +49,8 @@ document.addEventListener('click', function(e) {
 
 // 代码块一键复制（可选功能）
 document.addEventListener('DOMContentLoaded', function() {
+    initStarfield();
+
     var codeBlocks = document.querySelectorAll('.markdown-body pre');
     codeBlocks.forEach(function(block) {
         // 添加复制按钮
