@@ -1,3 +1,19 @@
 .workbuddy/
 venv/
 个人博客页面美化方案.miora
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+
+# 本地环境与日志
+.env
+*.log
+
+# 编辑器 / 系统
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
