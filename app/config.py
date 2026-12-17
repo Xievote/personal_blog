@@ -82,6 +82,18 @@ AUTO_CREATE_TABLES = (os.getenv("AUTO_CREATE_TABLES", "true").strip().lower()
 AUTO_SEED = (os.getenv("AUTO_SEED", "true").strip().lower()
              not in ("0", "false", "no", "off"))
 
+# 数据库连接超时（秒）：连不上时尽快失败，避免请求长时间挂起
+DB_CONNECT_TIMEOUT = int(os.getenv("DB_CONNECT_TIMEOUT", "5"))
+
+# ============================================================
+# 无 DATABASE_URL / 不可达时的降级策略（云托管首次部署时很有用）
+# - "auto"： PostgreSQL 配置了但连不上时，等待 DB_INIT_WAIT 秒；
+#           若仍连不上，回退到 SQLite（data/blog.db），保证服务能启动并通过健康检查
+# - "off" ： 严格模式，连不上直接报错（本地开发 / 生产稳定后可用）
+# ============================================================
+DB_FALLBACK = (os.getenv("DB_FALLBACK", "auto").strip().lower() not in ("0", "false", "no", "off"))
+DB_INIT_WAIT = int(os.getenv("DB_INIT_WAIT", "20"))   # 启动时等待 DB 就绪的最长秒数
+
 # 模板和静态文件目录
 TEMPLATES_DIR = BASE_DIR / "templates"
 STATIC_DIR = BASE_DIR / "static"

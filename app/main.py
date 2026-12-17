@@ -12,17 +12,16 @@ from datetime import datetime
 
 from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import JSONResponse
-from sqlalchemy import text
-from fastapi.responses import HTMLResponse
+from fastapi.responses import HTMLResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 
 from app.config import (
     BLOG_TITLE, BLOG_SUBTITLE, BLOG_AUTHOR, TEMPLATES_DIR, STATIC_DIR,
-    USE_POSTGRES, AUTO_CREATE_TABLES,
+    AUTO_CREATE_TABLES, USE_POSTGRES,
 )
-from app.seed import init_database
+from app import database as db_mod
+from app.seed import init_database, health_check_db
 from app.routers import articles, tags, pages
 
 # ============================================================
@@ -70,24 +69,42 @@ app.state.templates = templates
 @app.on_event("startup")
 def startup():
     """
-    应用启动时初始化数据库：
-    - PostgreSQL：建表 + 空库时自动导入示例数据；连接失败会重试（云托管 VPC / PG 刚启动时可能短暂不可达）
-    - SQLite：只建表
+    应用启动时初始化数据库。
+
+    关键：容器必须尽快开始监听端口，云托管才能在健康检查时间内判定部署成功。
+    所以这里遇到 PostgreSQL 连不上时不会无限阻塞：
+    - 最多等待 DB_INIT_WAIT 秒（默认 20s）
+    - 仍连不上且 DB_FALLBACK=auto（默认）→ 降级到 SQLite，先让服务跑起来
+    - 想强制只用 PostgreSQL 时设置 DB_FALLBACK=off，此时连不上会继续重试（部署会失败，日志可见）
     """
     if not AUTO_CREATE_TABLES:
         return
 
-    max_attempts = 10 if USE_POSTGRES else 1
-    for attempt in range(1, max_attempts + 1):
-        try:
-            init_database()
+    ok = init_database()
+    if ok:
+        return
+
+    # 严格模式（DB_FALLBACK=off）：数据库连不上就继续重试；
+    # 重试耗尽后退出进程，让平台重新拉起实例（避免"带病"运行）
+    for attempt in range(1, 61):
+        time.sleep(5)
+        print(f"[startup] 严格模式（DB_FALLBACK=off），第 {attempt} 次重试数据库初始化...")
+        # 严格模式：不降级，每次只尝试一次连接，然后等待
+        if _try_init_strict():
             return
-        except Exception as exc:  # noqa: BLE001
-            if attempt >= max_attempts:
-                raise
-            wait = min(2 * attempt, 10)
-            print(f"[startup] 数据库初始化失败（第 {attempt} 次）：{exc}，{wait}s 后重试...")
-            time.sleep(wait)
+    print("[startup] 数据库始终不可用，进程退出（请检查 DATABASE_URL）")
+    os._exit(1)
+
+
+def _try_init_strict() -> bool:
+    """严格模式：只在 PostgreSQL 上尝试一次初始化，失败返回 False（用于循环重试）"""
+    from app import seed as seed_mod
+    try:
+        seed_mod._init_postgres()
+        return True
+    except Exception as exc:  # noqa: BLE001
+        print(f"[startup] PostgreSQL 初始化失败：{exc}")
+        return False
 
 
 # ============================================================
@@ -122,16 +139,20 @@ async def not_found(request: Request, exc):
 @app.get("/api/health")
 def health_check():
     """API 健康检查端点（顺便探测数据库是否可用）"""
-    from app.database import engine
-    try:
-        with engine.connect() as conn:
-            conn.execute(text("SELECT 1"))
-    except Exception as exc:  # noqa: BLE001
+    db_ok, backend = health_check_db()
+    if not db_ok:
         return JSONResponse(
             status_code=503,
-            content={"status": "error", "message": f"database unavailable: {exc}"},
+            content={"status": "error", "message": f"database unavailable: {backend}"},
         )
-    return {"status": "ok", "db": "ok", "message": f"{BLOG_TITLE} is running!"}
+    degraded = db_mod.ACTIVE_BACKEND == "sqlite" and USE_POSTGRES
+    return {
+        "status": "ok",
+        "db": "ok",
+        "backend": backend,
+        "degraded": degraded,
+        "message": f"{BLOG_TITLE} is running!",
+    }
 
 
 @app.get("/health")
