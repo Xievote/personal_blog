@@ -8,6 +8,10 @@ __pycache__/
 *.egg-info/
 .pytest_cache/
 
+# 本地数据库（用 python seed_data.py 重新生成）
+data/*.db
+data/*.db-journal
+
 # 本地环境与日志
 .env
 *.log
