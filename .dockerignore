@@ -2,6 +2,8 @@ __pycache__
 *.pyc
 *.pyo
 .git
+.gitignore
+.workbuddy
 .venv
 venv
 .env
@@ -11,3 +13,5 @@ tests
 .coverage
 htmlcov
 .mypy_cache
+data/*.db-journal
+*.log

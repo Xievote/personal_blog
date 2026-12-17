@@ -12,7 +12,7 @@
 """
 from datetime import datetime
 
-from sqlalchemy import Column, Integer, String, Text, DateTime, Boolean, Table, ForeignKey
+from sqlalchemy import Column, Integer, String, Text, DateTime, Boolean, Table, ForeignKey, Identity
 from sqlalchemy.orm import relationship
 
 from app.database import Base
@@ -30,7 +30,7 @@ class Article(Base):
     """文章模型"""
     __tablename__ = "articles"
 
-    id = Column(Integer, primary_key=True, index=True)
+    id = Column(Integer, Identity(), primary_key=True, index=True)
     title = Column(String(200), nullable=False, comment="文章标题")
     summary = Column(String(500), default="", comment="文章摘要")
     content = Column(Text, nullable=False, comment="文章正文（Markdown 格式）")
@@ -51,7 +51,7 @@ class Tag(Base):
     """标签模型"""
     __tablename__ = "tags"
 
-    id = Column(Integer, primary_key=True, index=True)
+    id = Column(Integer, Identity(), primary_key=True, index=True)
     name = Column(String(50), unique=True, nullable=False, comment="标签名称")
 
     # 多对多关系：一个标签可以关联多篇文章
